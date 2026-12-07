@@ -6,7 +6,7 @@ void Indicators::begin() {
   pinMode(PIN_LED_GREEN, OUTPUT);
   pinMode(PIN_LED_RED, OUTPUT);
   pinMode(PIN_BUZZER, OUTPUT);
-  setBuzzer(false);
+  digitalWrite(PIN_BUZZER, LOW);
 }
 
 void Indicators::setStatus(BoxStatus s, uint32_t now) {
@@ -17,9 +17,12 @@ void Indicators::setStatus(BoxStatus s, uint32_t now) {
   status_ = s;
 }
 
+void Indicators::setLidAlert(bool on) {
+  lidAlert_ = on;
+}
+
 void Indicators::mute() {
   muted_ = true;
-  setBuzzer(false);
 }
 
 void Indicators::update(uint32_t now) {
@@ -40,12 +43,26 @@ void Indicators::update(uint32_t now) {
     }
   }
 
+  // Kapak uzun sure acik kaldiysa: hizli yanip sonen kirmizi LED + kesik kesik bip
+  if (lidAlert_) {
+    green = false;
+    red = (now / 200) % 2 == 0;
+    buzz = buzz || (now % 2000) < 150;                 // 2 sn'de bir kisa bip
+  }
+
   digitalWrite(PIN_LED_GREEN, green ? HIGH : LOW);
   digitalWrite(PIN_LED_RED, red ? HIGH : LOW);
   setBuzzer(buzz);
 }
 
 void Indicators::setBuzzer(bool on) {
-  bool level = BUZZER_ACTIVE_HIGH ? on : !on;
-  digitalWrite(PIN_BUZZER, level ? HIGH : LOW);
+  // Pasif buzzer: ses icin kare dalga (tone) gerekir. Durum degismedikce tekrar cagrilmaz.
+  if (on == buzzing_) return;
+  buzzing_ = on;
+  if (on) {
+    tone(PIN_BUZZER, BUZZER_FREQ_HZ);
+  } else {
+    noTone(PIN_BUZZER);
+    digitalWrite(PIN_BUZZER, LOW);
+  }
 }

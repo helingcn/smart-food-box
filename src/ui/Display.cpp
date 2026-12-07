@@ -17,6 +17,12 @@ void Display::showReading(const Reading &r, BoxStatus s) {
   if (on_) render();
 }
 
+void Display::setLidAlert(bool on) {
+  if (on == lidAlert_) return;
+  lidAlert_ = on;
+  if (on_) render();
+}
+
 void Display::wake(uint32_t now) {
   if (!ok_) return;
   wokeAtMs_ = now;
@@ -62,8 +68,12 @@ void Display::render() {
   oled_.setCursor(0, 38);
   oled_.printf("Nem: %.0f %%", last_.humidityPct);
   oled_.setCursor(0, 52);
-  oled_.print("Durum: ");
-  oled_.print(statusToString(lastStatus_));
+  if (lidAlert_) {
+    oled_.print("KAPAGI KAPATIN!");
+  } else {
+    oled_.print("Durum: ");
+    oled_.print(statusToString(lastStatus_));
+  }
 
   oled_.display();
 }

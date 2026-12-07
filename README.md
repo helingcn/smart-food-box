@@ -10,7 +10,7 @@ The device measures temperature and humidity inside the box, shows the status on
 | --- | --- |
 | BME280 (temperature, humidity) – I2C | SDA 26, SCL 27 |
 | SSD1306 0.96" OLED – I2C (0x3C) | SDA 26, SCL 27 |
-| Active buzzer module (I/O) | 25 |
+| Passive buzzer module (I/O, square wave via tone()) | 25 |
 | KY-021 reed switch (lid sensor, S) | 33 |
 | Push button *(planned)* | 32 |
 | Red LED *(planned, 220 Ω)* | 18 |
@@ -25,6 +25,7 @@ Board: ESP32-WROOM-32U (external antenna must be connected). All pins are define
 | NORMAL | 4.5 °C or below, humidity 50–92 % | Green LED |
 | WARNING | above 4.5 °C, or humidity outside 50–92 % | Red LED |
 | CRITICAL | above 8 °C | Red LED blinking + buzzer (button mutes it) |
+| LID OPEN | lid open for more than 30 s | Red LED fast blinking + short beeps, "KAPAGI KAPATIN!" on OLED |
 
 Food-specific evaluation (Fresh / Risk / Spoiled, remaining shelf life) is done by the backend using the biological threshold table.
 

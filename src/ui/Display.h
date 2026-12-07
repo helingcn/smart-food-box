@@ -10,6 +10,7 @@ public:
   bool begin();
   void showReading(const Reading &r, BoxStatus s);  // son olcumu kaydeder, ekran aciksa cizer
   void wake(uint32_t now);                           // ekrani acar
+  void setLidAlert(bool on);                         // "kapagi kapatin" uyarisi
   void update(uint32_t now);                         // zaman asimini kontrol eder
   bool isOn() const { return on_; }
 
@@ -21,5 +22,6 @@ private:
   bool hasReading_ = false;
   Reading last_{};
   BoxStatus lastStatus_ = BoxStatus::Normal;
+  bool lidAlert_ = false;
   void render();
 };

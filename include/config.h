@@ -21,9 +21,8 @@
 #define OLED_I2C_ADDR          0x3C
 #define DISPLAY_TIMEOUT_MS     30000UL  // ekran bu kadar sure sonra kapanir (0 = hic kapanma)
 
-// Buzzer
-// EE'ye soruldu: modul HIGH ile mi LOW ile mi otuyor? HIGH ile otuyorsa 1, LOW ile otuyorsa 0.
-#define BUZZER_ACTIVE_HIGH     1
+// Buzzer (pasif buzzer: kare dalga ile calisir, tone() kullanilir)
+#define BUZZER_FREQ_HZ         2700     // pasif buzzerlarin en yuksek ses verdigi frekans araligi
 #define BUZZER_REPEAT_MS       30000UL  // kritik durumda uyari bu aralikla tekrarlanir
 
 // Buton
@@ -34,6 +33,7 @@
 // kontrol edilip gerekirse LOW <-> HIGH degistirilir.
 #define LID_CLOSED_LEVEL       LOW
 #define LID_DEBOUNCE_MS        50
+#define LID_OPEN_ALERT_MS      30000UL  // kapak bu sureden uzun acik kalirsa uyari verilir
 
 // MQTT (adres ve Wi-Fi bilgileri secrets.h icinde)
 #define MQTT_TOPIC_FORMAT      "smartbox/%s/telemetry"   // backend bu konuyu dinliyor

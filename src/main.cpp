@@ -30,6 +30,8 @@ static Telemetry telemetry;
 
 static uint32_t lastMeasureMs = 0;
 static BoxStatus lastStatus = BoxStatus::Normal;
+static uint32_t lidOpenedAtMs = 0;
+static bool lidAlertActive = false;
 
 static void measure(uint32_t now) {
   Reading r;
@@ -82,6 +84,7 @@ void setup() {
   indicators.begin();
   button.begin();
   lid.begin();
+  lidOpenedAtMs = millis();
   telemetry.begin();
   Serial.printf("Kapak: %s\n", lid.isOpen() ? "ACIK" : "KAPALI");
 }
@@ -102,6 +105,7 @@ void loop() {
   switch (lid.update(now)) {
     case LidSensor::Event::Opened:
       Serial.printf("Kapak ACILDI (toplam %lu kez)\n", (unsigned long)lid.openCount());
+      lidOpenedAtMs = now;
       display.wake(now);
       break;
     case LidSensor::Event::Closed:
@@ -109,6 +113,20 @@ void loop() {
       break;
     default:
       break;
+  }
+
+  // Kapak LID_OPEN_ALERT_MS'den uzun acik kalirsa uyari
+  bool lidAlert = lid.isOpen() && (now - lidOpenedAtMs >= LID_OPEN_ALERT_MS);
+  if (lidAlert != lidAlertActive) {
+    lidAlertActive = lidAlert;
+    if (lidAlert) {
+      Serial.printf("UYARI: Kapak %lu sn'den uzun suredir acik!\n", (unsigned long)(LID_OPEN_ALERT_MS / 1000));
+      display.wake(now);
+    } else {
+      Serial.println("Kapak uyarisi sona erdi.");
+    }
+    indicators.setLidAlert(lidAlert);
+    display.setLidAlert(lidAlert);
   }
 
   if (now - lastMeasureMs >= MEASURE_INTERVAL_MS) {
